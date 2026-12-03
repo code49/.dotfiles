@@ -1,0 +1,27 @@
+{
+  "hostname": "dchan-laptop",
+  "hash": "2b599d3ce6cf",
+  "updated_at": "2026-11-28 14:34:01",
+  "monitors": [
+    {
+      "name": "eDP-1",
+      "make": "BOE",
+      "model": "NE135A1M-NY1",
+      "serial": "",
+      "description": "BOE NE135A1M-NY1",
+      "width": 2880,
+      "height": 1920,
+      "refreshRate": 60.001
+    },
+    {
+      "name": "DP-4",
+      "make": "Samsung Electric Company",
+      "model": "LS27A600N",
+      "serial": "HCJW300424",
+      "description": "Samsung Electric Company LS27A600N HCJW300424",
+      "width": 2560,
+      "height": 1440,
+      "refreshRate": 74.999
+    }
+  ]
+}

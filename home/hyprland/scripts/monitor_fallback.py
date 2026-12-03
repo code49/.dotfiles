@@ -6,6 +6,12 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from monitor_profile_manager import sync_monitors_lua
+except ImportError:
+    sync_monitors_lua = None
+
 MONITORS_CONF = os.path.expanduser("~/.config/hypr/monitors.conf")
 
 def get_connected_monitors():
@@ -57,7 +63,7 @@ def validate_and_fallback():
 
             # If eDP-1 is the only connected display, ensure it starts at 0x0
             if len(connected) == 1 and connected[0] == "eDP-1" and mon_name == "eDP-1":
-                if len(parts) >= 3:
+                if len(parts) >= 3 and parts[1] not in ["transform", "disable", "addreserved"]:
                     pos = parts[2].strip()
                     if pos != "0x0" and pos != "auto":
                         print(f"[monitor_fallback] Resetting eDP-1 position from {pos} to 0x0 since it is sole display.")
@@ -71,6 +77,8 @@ def validate_and_fallback():
         try:
             with open(MONITORS_CONF, "w") as f:
                 f.writelines(new_lines)
+            if sync_monitors_lua:
+                sync_monitors_lua()
             print(f"[monitor_fallback] Cleaned {MONITORS_CONF}. Reloading Hyprland...")
             subprocess.run(["hyprctl", "reload"], check=False)
         except Exception as e:

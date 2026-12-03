@@ -177,7 +177,7 @@ def main():
     launch_detached(["discord"])
     time.sleep(0.2)
 
-    # 3. Workspace 9 apps (left-to-right: Calendar -> Notion -> Spotify)
+    # 3. Workspace 9 apps (left-to-right: Calendar -> Notion)
     log("Launching Workspace 9 apps...")
     log("Launching Google Calendar...")
     subprocess.Popen(["firefox", "-p", "dchan-personal", "-new-window", "https://calendar.google.com/calendar/u/0/r/customday"])
@@ -187,6 +187,8 @@ def main():
     subprocess.Popen(["firefox", "-p", "dchan-personal", "-new-window", "https://www.notion.so/davidlechan/d03cd6231ead496e808bdf0fe03f8566"])
     time.sleep(0.2)
 
+    # 4. Workspace M apps (Spotify)
+    log("Launching Workspace M apps...")
     log("Launching Spotify...")
     launch_detached(["spotify"])
     time.sleep(0.2)
@@ -236,13 +238,14 @@ def main():
         {
             "id": "spotify",
             "match": lambda c: "spotify" in c.get("class", "").lower() or "spotify" in c.get("initialClass", "").lower() or "spotify" in c.get("title", "").lower(),
-            "workspace": 9
+            "workspace": "name:M"
         }
     ]
 
     ws_targets = {
         10: ["instagram_direct", "whatsapp", "messages", "discord"],
-        9: ["calendar", "notion", "spotify"]
+        9: ["calendar", "notion"],
+        "name:M": ["spotify"]
     }
 
     target_addresses = {}
@@ -266,9 +269,11 @@ def main():
                 if c:
                     addr = c["address"]
                     target_addresses[tid] = addr
-                    current_ws = c.get("workspace", {}).get("id")
-                    if current_ws != ws:
-                        log(f"Found target '{tid}' ({addr}) on workspace {current_ws}. Moving silent to workspace {ws}...")
+                    expected_ws_name = str(ws).removeprefix("name:")
+                    current_ws_id = c.get("workspace", {}).get("id")
+                    current_ws_name = c.get("workspace", {}).get("name")
+                    if current_ws_name != expected_ws_name:
+                        log(f"Found target '{tid}' ({addr}) on workspace {current_ws_name or current_ws_id}. Moving silent to workspace {ws}...")
                         dispatch_cmd(f'hl.dsp.window.move({{ workspace = "{ws}", follow = false, window = "address:{addr}" }})', ["movetoworkspacesilent", f"{ws},address:{addr}"])
                         time.sleep(0.1)
                         # Ensure workspace is located on primary monitor now that it exists
@@ -311,7 +316,7 @@ def main():
                     log(f"Workspace {ws} windows successfully ordered and resized.")
 
         # Exit loop early if all targets across all workspaces have been moved and resized
-        all_target_ids = set(ws_targets[10] + ws_targets[9])
+        all_target_ids = {tid for t_ids in ws_targets.values() for tid in t_ids}
         if moved_targets >= all_target_ids and len(resized_workspaces) == len(ws_targets):
             log("All workspace targets successfully placed and resized! Exiting loop early.")
             break
