@@ -1,0 +1,37 @@
+{
+  "hostname": "dchan-laptop",
+  "hash": "2dde6327a5a7",
+  "updated_at": "2026-12-17 14:51:31",
+  "monitors": [
+    {
+      "name": "DVI-I-2",
+      "make": "ASUSTek COMPUTER INC",
+      "model": "VG27A",
+      "serial": "L6LMQS007242",
+      "description": "ASUSTek COMPUTER INC VG27A L6LMQS007242",
+      "width": 2560,
+      "height": 1440,
+      "refreshRate": 119.998
+    },
+    {
+      "name": "DP-3",
+      "make": "ASUSTek COMPUTER INC",
+      "model": "XG32UQDMS",
+      "serial": "WALMQV005770",
+      "description": "ASUSTek COMPUTER INC XG32UQDMS WALMQV005770",
+      "width": 3840,
+      "height": 2160,
+      "refreshRate": 59.997
+    },
+    {
+      "name": "DVI-I-1",
+      "make": "Dell Inc.",
+      "model": "DELL G2724D",
+      "serial": "CJYB4V3",
+      "description": "Dell Inc. DELL G2724D CJYB4V3",
+      "width": 2560,
+      "height": 1440,
+      "refreshRate": 119.998
+    }
+  ]
+}
