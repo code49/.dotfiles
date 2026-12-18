@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Prevent recursive invocation and allow explicit bypass.
+if [[ "${MONITOR_HOOK_RUNNING:-0}" == "1" || "${SKIP_MONITOR_HOOK:-0}" == "1" ]]; then
+    exit 0
+fi
+
+# Skip during merge, rebase, cherry-pick, or revert operations.
+git_dir="$(git rev-parse --git-dir)"
+if [[ -f "$git_dir/MERGE_HEAD" \
+   || -f "$git_dir/REBASE_HEAD" \
+   || -f "$git_dir/CHERRY_PICK_HEAD" \
+   || -f "$git_dir/REVERT_HEAD" \
+   || -d "$git_dir/rebase-merge" \
+   || -d "$git_dir/rebase-apply" ]]; then
+    exit 0
+fi
+
+pathspec=':(glob)hosts/*/monitor_profiles/**'
+
+# Find modified, deleted, or untracked monitor profile files.
+mapfile -t status_lines < <(git status --porcelain --untracked-files=all -- "$pathspec")
+if [[ ${#status_lines[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+# Extract unique host names from changed monitor profile paths.
+mapfile -t hosts < <(
+    for line in "${status_lines[@]}"; do
+        path="${line:3}"
+        # Handle rename entries ("old -> new").
+        if [[ "$path" == *" -> "* ]]; then
+            path="${path##* -> }"
+        fi
+        # Strip surrounding quotes if git quoted the path.
+        path="${path#\"}"
+        path="${path%\"}"
+        if [[ "$path" =~ ^hosts/([^/]+)/monitor_profiles/ ]]; then
+            printf '%s\n' "${BASH_REMATCH[1]}"
+        fi
+    done | sort -u
+)
+
+if [[ ${#hosts[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+hosts_label="$(IFS=', '; printf '%s' "${hosts[*]}")"
+commit_msg="chore(monitors): sync monitor profiles for ${hosts_label}"
+
+# Stage monitor profile changes and commit only those paths so any unrelated
+# staged changes in the index remain untouched.
+git add -A -- "$pathspec"
+MONITOR_HOOK_RUNNING=1 git commit --only --no-verify -q -m "$commit_msg" -- "$pathspec"
+
+printf '[monitor-hook] Auto-committed monitor profiles: %s\n' "$commit_msg" >&2

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Allow bypassing the hook explicitly when needed.
+if [[ "${SKIP_MONITOR_HOOK:-0}" == "1" || "${MONITOR_HOOK_RUNNING:-0}" == "1" ]]; then
+    exit 0
+fi
+
+# Skip during merge, rebase, cherry-pick, or revert operations.
+git_dir="$(git rev-parse --git-dir)"
+if [[ -f "$git_dir/MERGE_HEAD" \
+   || -f "$git_dir/REBASE_HEAD" \
+   || -f "$git_dir/CHERRY_PICK_HEAD" \
+   || -f "$git_dir/REVERT_HEAD" \
+   || -d "$git_dir/rebase-merge" \
+   || -d "$git_dir/rebase-apply" ]]; then
+    exit 0
+fi
+
+mapfile -t staged_files < <(git diff --cached --name-only)
+if [[ ${#staged_files[@]} -eq 0 ]]; then
+    exit 0
+fi
+
+monitor_files=()
+other_files=()
+
+for file in "${staged_files[@]}"; do
+    if [[ "$file" =~ ^hosts/[^/]+/monitor_profiles/ ]]; then
+        monitor_files+=("$file")
+    else
+        other_files+=("$file")
+    fi
+done
+
+# If both monitor profiles and regular config files are staged, unstage the
+# monitor profiles so post-commit can record them in a separate commit.
+if [[ ${#monitor_files[@]} -gt 0 && ${#other_files[@]} -gt 0 ]]; then
+    if git rev-parse --verify HEAD >/dev/null 2>&1; then
+        git reset -q HEAD -- "${monitor_files[@]}"
+    else
+        git rm --cached -q -- "${monitor_files[@]}"
+    fi
+    printf '[monitor-hook] Unstaged %d monitor profile file(s); post-commit will commit them separately.\n' "${#monitor_files[@]}" >&2
+fi

@@ -1,4 +1,5 @@
 { inputs, config, pkgs, theme, nixosSystemMonitors, lib, ... }: {
+  imports = [ ./hypridle.nix ];
   # imports = [ ./hyprlock.nix ./hypridle.nix ];
 
   wayland.windowManager.hyprland = {
@@ -45,6 +46,44 @@
         handleDashboardWindow(w)
         handleStreamSilencerWindow(w)
       end
+
+      -- Use vertical scrolling tape on portrait (taller than wide) monitors.
+      local function isVerticalMonitor(m)
+        if not m or not m.width or not m.height then return false end
+        local transform = m.transform or 0
+        if (transform % 2) == 1 then
+          return m.width > m.height
+        end
+        return m.height > m.width
+      end
+
+      local lastMonitorScrollDirection = {}
+
+      local function syncMonitorScrollDirection(m)
+        if not m or not m.name or m.name == "" then return end
+        local dir = isVerticalMonitor(m) and "down" or "right"
+        if lastMonitorScrollDirection[m.name] == dir then return end
+        lastMonitorScrollDirection[m.name] = dir
+        hl.workspace_rule({
+          workspace = "m[" .. m.name .. "]",
+          layout_opts = { direction = dir },
+        })
+      end
+
+      local function syncAllMonitorScrollDirections()
+        for _, m in ipairs(hl.get_monitors()) do
+          syncMonitorScrollDirection(m)
+        end
+      end
+
+      hl.on("monitor.added", syncMonitorScrollDirection)
+      hl.on("monitor.removed", function(m)
+        if m and m.name then
+          lastMonitorScrollDirection[m.name] = nil
+        end
+      end)
+      hl.on("monitor.layout_changed", syncAllMonitorScrollDirections)
+      syncAllMonitorScrollDirections()
     '';
 
     settings = {
@@ -158,6 +197,8 @@
         misc = {
           disable_hyprland_logo = true;
           force_default_wallpaper = 0;
+          mouse_move_enables_dpms = true;
+          key_press_enables_dpms = true;
         };
 
         decoration = {
@@ -352,8 +393,9 @@
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + SHIFT + F3"'') (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "e-1" })'') ]; }
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + SHIFT + F4"'') (lib.generators.mkLuaInline ''hl.dsp.window.move({ workspace = "e+1" })'') ]; }
 
-        # lock/suspend
+        # lock/suspend/screen-off
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + CTRL + SHIFT + ALT + S"'') (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("systemctl suspend")'') ]; }
+        { _args = [ (lib.generators.mkLuaInline ''mod .. " + CTRL + SHIFT + ALT + O"'') (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("sleep 0.75 && hyprctl eval 'hl.dispatch(hl.dsp.dpms({ action = \"off\" }))'")'') ]; }
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + CTRL + SHIFT + L"'') (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("swaylock -f")'') ]; }
 
         # do not disturb toggle (mako mode + waybar refresh)

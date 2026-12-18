@@ -15,7 +15,10 @@
 
   # AMD GPU/SoC specific hardware configurations
   boot.initrd.kernelModules = [ "amdgpu" ];
-  services.xserver.videoDrivers = [ "amdgpu" ];
+  services.xserver.videoDrivers = [
+    "amdgpu"
+    "displaylink"
+  ];
 
   # AMDGPU configuration for Ryzen AI 300 series (Strix Point / GFX1150).
   # Note: amdgpu.cwsr_enable=0 and amdgpu.mes=0 both break ring queue preemption and cause "AMD MES ring buffer full" deadlocks on GFX1150.
@@ -57,6 +60,27 @@
   ];
 
   networking.hostName = "dchan-laptop";
+
+  # Prevent systemd-logind from suspending when booting or running with the lid closed on AC power or dock
+  services.logind.settings.Login = {
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitchDocked = "ignore";
+  };
+
+  # Enable Howdy facial recognition using the docked Logitech BRIO IR camera
+  services.howdy = {
+    enable = true;
+    control = "sufficient";
+    settings = {
+      core = {
+        # Allow Howdy to authenticate when the laptop lid is closed in clamshell mode
+        abort_if_lid_closed = false;
+      };
+      video = {
+        device_path = "/dev/v4l/by-id/usb-046d_Logitech_BRIO_04516010-video-index2";
+      };
+    };
+  };
 
   # hardware = {
   #   nvidia = {

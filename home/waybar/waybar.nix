@@ -8,6 +8,7 @@
       targets = [ "graphical-session.target" ];
     };
     settings.mainBar = {
+      output = [ "!ASUSTek COMPUTER INC XG32UQDMS WALMQV005770" "*" ];
       position = "top";
       layer = "top";
       height = 40;
