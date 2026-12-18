@@ -133,6 +133,22 @@
             inherit theme;
           };
         };
+
+        dchan-tower = lib.nixosSystem {
+          inherit system;
+          modules = [
+            ./hosts/dchan-tower/configuration.nix
+            ./configuration.nix
+            ./hosts/dchan-tower/hardware-configuration.nix
+            inputs.home-manager.nixosModules.default
+          ];
+          specialArgs = {
+            inherit inputs;
+            inherit systemSettings;
+            inherit userSettings;
+            inherit theme;
+          };
+        };
       };
     };
 }
