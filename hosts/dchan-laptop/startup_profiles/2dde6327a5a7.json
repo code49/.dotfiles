@@ -41,7 +41,7 @@
     "1": {
       "monitor": "ASUSTek COMPUTER INC XG32UQDMS WALMQV005770"
     },
-    "8": {
+    "9": {
       "monitor": "Dell Inc. DELL G2724D CJYB4V3",
       "apps": [
         "dashboard",
@@ -71,7 +71,7 @@
       "dashboard": {
         "profile": "dchan-personal",
         "url": "https://davidlechan.dev/dashboard",
-        "workspace": "8",
+        "workspace": "9",
         "resize": 0.35,
         "match": {
           "class": "firefox",
@@ -79,7 +79,7 @@
         }
       },
       "notion": {
-        "workspace": "8",
+        "workspace": "9",
         "resize": 0.65
       },
       "discord": {
