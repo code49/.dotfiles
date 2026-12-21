@@ -1,0 +1,37 @@
+{
+  "hostname": "dchan-laptop",
+  "hash": "d5f85431e2e3",
+  "updated_at": "2026-12-19 18:17:02",
+  "monitors": [
+    {
+      "name": "DVI-I-2",
+      "make": "ASUSTek COMPUTER INC",
+      "model": "VG27A",
+      "serial": "L6LMQS007242",
+      "description": "ASUSTek COMPUTER INC VG27A L6LMQS007242",
+      "width": 2560,
+      "height": 1440,
+      "refreshRate": 119.998
+    },
+    {
+      "name": "eDP-1",
+      "make": "BOE",
+      "model": "NE135A1M-NY1",
+      "serial": "",
+      "description": "BOE NE135A1M-NY1",
+      "width": 2880,
+      "height": 1920,
+      "refreshRate": 60.001
+    },
+    {
+      "name": "DVI-I-1",
+      "make": "Dell Inc.",
+      "model": "DELL G2724D",
+      "serial": "CJYB4V3",
+      "description": "Dell Inc. DELL G2724D CJYB4V3",
+      "width": 2560,
+      "height": 1440,
+      "refreshRate": 119.998
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 {
   "hostname": "dchan-laptop",
   "hash": "dd785c410c14",
-  "updated_at": "2026-12-17 14:05:44",
+  "updated_at": "2026-12-20 16:30:30",
   "monitors": [
     {
-      "name": "DP-3",
+      "name": "DVI-I-2",
       "make": "ASUSTek COMPUTER INC",
       "model": "XG32UQDMS",
       "serial": "WALMQV005770",
@@ -31,7 +31,7 @@
       "description": "Dell Inc. DELL G2724D CJYB4V3",
       "width": 2560,
       "height": 1440,
-      "refreshRate": 59.951
+      "refreshRate": 119.998
     }
   ]
 }
