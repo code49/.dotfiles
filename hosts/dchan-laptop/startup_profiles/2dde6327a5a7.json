@@ -2,7 +2,7 @@
   "hostname": "dchan-laptop",
   "hash": "2dde6327a5a7",
   "name": "desk-clamshell",
-  "updated_at": "2026-12-21 12:30:41",
+  "updated_at": "2026-12-21 12:50:40",
   "primary_monitor": "ASUSTek COMPUTER INC XG32UQDMS WALMQV005770",
   "focus_workspace": "1",
   "monitors": [
@@ -41,8 +41,16 @@
     "1": {
       "monitor": "ASUSTek COMPUTER INC XG32UQDMS WALMQV005770"
     },
-    "9": {
+    "8": {
       "monitor": "Dell Inc. DELL G2724D CJYB4V3",
+      "apps": [
+        "dashboard",
+        "notion"
+      ],
+      "show": true
+    },
+    "10": {
+      "monitor": "ASUSTek COMPUTER INC VG27A L6LMQS007242",
       "apps": [
         "instagram_direct",
         "whatsapp",
@@ -51,19 +59,32 @@
       ],
       "show": true
     },
-    "10": {
-      "monitor": "ASUSTek COMPUTER INC VG27A L6LMQS007242",
-      "apps": [
-        "calendar",
-        "notion"
-      ],
-      "show": true
-    },
     "name:M": {
       "monitor": "ASUSTek COMPUTER INC VG27A L6LMQS007242"
     }
   },
   "overrides": {
-    "apps": {}
+    "apps": {
+      "calendar": {
+        "enabled": false
+      },
+      "dashboard": {
+        "profile": "dchan-personal",
+        "url": "https://davidlechan.dev/dashboard",
+        "workspace": "8",
+        "resize": 0.35,
+        "match": {
+          "class": "firefox",
+          "title_contains": "dashboard"
+        }
+      },
+      "notion": {
+        "workspace": "8",
+        "resize": 0.65
+      },
+      "discord": {
+        "resize": 0.5
+      }
+    }
   }
 }

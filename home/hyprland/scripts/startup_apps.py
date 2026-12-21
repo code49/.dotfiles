@@ -963,7 +963,13 @@ def cmd_run():
         for _ in range(10):  # Try for up to 5 seconds
             clients = get_clients()
             landing_window = next(
-                (c for c in clients if c.get("class") == "firefox" and "david le chan" in c.get("title", "").lower()),
+                (
+                    c for c in clients
+                    if c.get("class") == "firefox"
+                    and "david le chan" in c.get("title", "").lower()
+                    and "dashboard" not in c.get("title", "").lower()
+                    and c.get("address") not in target_addresses.values()
+                ),
                 None,
             )
             if landing_window:
