@@ -1,17 +1,17 @@
 {
   "hostname": "dchan-laptop",
   "hash": "59ed2908ff18",
-  "updated_at": "2026-09-24 01:50:49",
+  "updated_at": "2026-12-24 08:32:01",
   "monitors": [
     {
-      "name": "DP-1",
+      "name": "DP-3",
       "make": "ASUSTek COMPUTER INC",
       "model": "VG27A",
       "serial": "L6LMQS007242",
       "description": "ASUSTek COMPUTER INC VG27A L6LMQS007242",
       "width": 2560,
       "height": 1440,
-      "refreshRate": 144.006
+      "refreshRate": 59.951
     },
     {
       "name": "eDP-1",
