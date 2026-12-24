@@ -522,11 +522,36 @@ def build_execution_plan(profile, monitors):
     }
 
 
+def _get_window_scroll_ratio(addr, monitors_by_id):
+    """Return the window's current size fraction along its monitor's scroll axis, or None."""
+    clients = get_clients()
+    c = next((client for client in clients if client.get("address") == addr), None)
+    if not c:
+        return None
+    m = monitors_by_id.get(c.get("monitor"))
+    if not m:
+        return None
+    scale = m.get("scale") or 1.0
+    reserved = m.get("reserved") or [0, 0, 0, 0]
+    vertical = (m.get("transform", 0) % 2) == 1
+    if vertical:
+        usable = (m.get("width", 0) / scale) - reserved[1] - reserved[3]
+        win_dim = (c.get("size") or [0, 0])[1]
+    else:
+        usable = (m.get("width", 0) / scale) - reserved[0] - reserved[2]
+        win_dim = (c.get("size") or [0, 0])[0]
+    if usable <= 0:
+        return None
+    return win_dim / usable
+
+
 def resize_multiple_windows(resize_targets):
     if not resize_targets:
         return
     orig_ws = get_active_workspace()
     log(f"Performing resizes for: {resize_targets}. Current active workspace: {orig_ws}")
+
+    monitors_by_id = {m.get("id"): m for m in get_monitors()}
 
     # Group by workspace to minimize switching
     by_ws = {}
@@ -536,12 +561,28 @@ def resize_multiple_windows(resize_targets):
     for ws, items in by_ws.items():
         log(f"Switching to workspace {ws} for resizing...")
         dispatch_cmd(f'hl.dsp.focus({{ workspace = "{ws}" }})', ["workspace", str(ws)])
+        time.sleep(0.15)
         for addr, width_val in items:
-            log(f"Focusing window {addr} and resizing column to {width_val}...")
-            dispatch_cmd(f'hl.dsp.focus({{ window = "address:{addr}" }})', ["focuswindow", f"address:{addr}"])
-            time.sleep(0.15)
-            dispatch_cmd(f'hl.dsp.layout("colresize {width_val}")', ["layoutmsg", f"colresize {width_val}"])
-            time.sleep(0.15)
+            target_ratio = None
+            try:
+                target_ratio = float(width_val)
+            except (TypeError, ValueError):
+                pass
+
+            for attempt in range(1, 4):
+                log(f"Focusing window {addr} and resizing column to {width_val} (attempt {attempt})...")
+                dispatch_cmd(f'hl.dsp.focus({{ window = "address:{addr}" }})', ["focuswindow", f"address:{addr}"])
+                time.sleep(0.15)
+                dispatch_cmd(f'hl.dsp.layout("colresize {width_val}")', ["layoutmsg", f"colresize {width_val}"])
+                time.sleep(0.15)
+
+                if target_ratio is None:
+                    break
+                actual = _get_window_scroll_ratio(addr, monitors_by_id)
+                if actual is not None and abs(actual - target_ratio) <= 0.06:
+                    break
+                log(f"Resize verify for {addr}: got ratio {actual}, expected ~{target_ratio}. Retrying...")
+                time.sleep(0.2)
 
     log(f"Switching back to original workspace {orig_ws}...")
     dispatch_cmd(f'hl.dsp.focus({{ workspace = "{orig_ws}" }})', ["workspace", str(orig_ws)])
