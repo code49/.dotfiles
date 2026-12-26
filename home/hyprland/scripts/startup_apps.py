@@ -44,7 +44,7 @@ DEFAULT_FOCUS_WORKSPACE = "1"
 DEFAULT_WS_ORDER = {
     "10": ["instagram_direct", "whatsapp", "messages", "discord"],
     "9": ["calendar", "notion"],
-    "name:M": ["spotify"],
+    "name:M": ["bluetooth", "sound", "spotify"],
 }
 
 DEFAULT_APPS = {
@@ -107,11 +107,33 @@ DEFAULT_APPS = {
         "resize": 0.6,
         "match": lambda c: c.get("class") == "firefox" and "notion" in c.get("title", "").lower(),
     },
+    "bluetooth": {
+        "type": "detached",
+        "cmd": ["blueman-manager"],
+        "workspace": "name:M",
+        "resize": 0.5,
+        "match": lambda c: (
+            "blueman" in c.get("class", "").lower()
+            or "blueman" in c.get("initialClass", "").lower()
+            or "bluetooth devices" in c.get("title", "").lower()
+        ),
+    },
+    "sound": {
+        "type": "detached",
+        "cmd": ["pavucontrol"],
+        "workspace": "name:M",
+        "resize": 0.5,
+        "match": lambda c: (
+            "pavucontrol" in c.get("class", "").lower()
+            or "pavucontrol" in c.get("initialClass", "").lower()
+            or "volume control" in c.get("title", "").lower()
+        ),
+    },
     "spotify": {
         "type": "detached",
         "cmd": ["spotify"],
         "workspace": "name:M",
-        "resize": None,
+        "resize": 1.0,
         "match": lambda c: (
             "spotify" in c.get("class", "").lower()
             or "spotify" in c.get("initialClass", "").lower()
