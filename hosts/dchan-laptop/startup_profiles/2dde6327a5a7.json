@@ -45,7 +45,7 @@
       "monitor": "Dell Inc. DELL G2724D CJYB4V3",
       "apps": [
         "dashboard",
-        "notion"
+        "tasks_news"
       ],
       "show": true
     },
@@ -68,6 +68,9 @@
       "calendar": {
         "enabled": false
       },
+      "notion": {
+        "enabled": false
+      },
       "dashboard": {
         "profile": "dchan-personal",
         "url": "https://davidlechan.dev/dashboard",
@@ -78,9 +81,18 @@
           "title_contains": "dashboard"
         }
       },
-      "notion": {
+      "tasks_news": {
+        "profile": "dchan-personal",
+        "urls": [
+          "https://docs.google.com/spreadsheets/d/1-FMeUkBo2qb16xjPn1yfoYQzlNFB8K6ZKt2etShXml8/edit?gid=1#gid=1",
+          "https://news.google.com/home?hl=en-US&gl=US&ceid=US:en"
+        ],
         "workspace": "9",
-        "resize": 0.65
+        "resize": 0.65,
+        "match": {
+          "class": "firefox",
+          "title_contains": "task tracker"
+        }
       },
       "discord": {
         "resize": 0.5

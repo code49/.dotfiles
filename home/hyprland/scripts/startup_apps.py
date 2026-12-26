@@ -451,6 +451,7 @@ def build_execution_plan(profile, monitors):
                 "type": "detached" if "cmd" in ov else "firefox",
                 "profile": ov.get("profile", "dchan-personal"),
                 "url": ov.get("url", ""),
+                "urls": list(ov.get("urls") or []),
                 "cmd": ov.get("cmd", []),
                 "workspace": normalize_ws(ov.get("workspace", "1")),
                 "resize": ov.get("resize"),
@@ -469,6 +470,9 @@ def build_execution_plan(profile, monitors):
             entry["profile"] = ov["profile"]
         if "url" in ov:
             entry["url"] = ov["url"]
+            entry["type"] = "firefox"
+        if "urls" in ov and isinstance(ov["urls"], list):
+            entry["urls"] = list(ov["urls"])
             entry["type"] = "firefox"
         if "cmd" in ov:
             entry["cmd"] = ov["cmd"]
@@ -632,15 +636,33 @@ def check_internet(timeout=30.0, retry_interval=1.0):
 def launch_app(app):
     if app["type"] == "firefox":
         profile = app.get("profile", "dchan-personal")
-        url = app.get("url", "")
+        urls = app.get("urls") or ([app["url"]] if app.get("url") else [])
         cmd = ["firefox", "-p", profile, "-new-window"]
-        if url:
-            cmd.append(url)
+        if urls:
+            cmd.append(urls[0])
         subprocess.Popen(cmd)
     elif app["type"] == "detached":
         cmd = app.get("cmd")
         if cmd:
             launch_detached(cmd)
+
+
+def open_extra_tabs(extra_tab_targets):
+    """Open additional tabs inside already-placed Firefox windows."""
+    if not extra_tab_targets:
+        return
+    orig_ws = get_active_workspace()
+    for addr, ws, profile, extra_urls in extra_tab_targets:
+        log(f"Opening {len(extra_urls)} extra tab(s) in window {addr} on workspace {ws}...")
+        dispatch_cmd(f'hl.dsp.focus({{ workspace = "{ws}" }})', ["workspace", str(ws)])
+        time.sleep(0.15)
+        dispatch_cmd(f'hl.dsp.focus({{ window = "address:{addr}" }})', ["focuswindow", f"address:{addr}"])
+        time.sleep(0.2)
+        for u in extra_urls:
+            log(f"Opening tab '{u}' in profile '{profile}'...")
+            subprocess.Popen(["firefox", "-p", profile, "-new-tab", u])
+            time.sleep(0.4)
+    dispatch_cmd(f'hl.dsp.focus({{ workspace = "{orig_ws}" }})', ["workspace", str(orig_ws)])
 
 
 def cmd_save(name=None):
@@ -963,16 +985,24 @@ def cmd_run():
                     )
 
                     pending_resizes = []
+                    extra_tabs = []
                     for tid in t_ids:
+                        c_addr = target_addresses.get(tid)
+                        if not c_addr:
+                            continue
                         resize_val = apps[tid].get("resize")
                         if resize_val is not None:
-                            c_addr = target_addresses.get(tid)
-                            if c_addr:
-                                pending_resizes.append((c_addr, ws, resize_val))
+                            pending_resizes.append((c_addr, ws, resize_val))
+                        app_urls = apps[tid].get("urls") or []
+                        if apps[tid].get("type") == "firefox" and len(app_urls) > 1:
+                            extra_tabs.append((c_addr, ws, apps[tid].get("profile", "dchan-personal"), app_urls[1:]))
 
                     if pending_resizes:
                         time.sleep(0.2)
                         resize_multiple_windows(pending_resizes)
+
+                    if extra_tabs:
+                        open_extra_tabs(extra_tabs)
 
                     resized_workspaces.add(ws)
                     log(f"Workspace {ws} windows successfully ordered and resized on {target_mon}.")
@@ -990,6 +1020,7 @@ def cmd_run():
             if ws not in resized_workspaces:
                 target_mon = ws_monitors.get(ws, primary_monitor)
                 pending_resizes = []
+                extra_tabs = []
                 for tid in t_ids:
                     if tid in moved_targets:
                         c_addr = target_addresses.get(tid)
@@ -1002,12 +1033,17 @@ def cmd_run():
                             resize_val = apps[tid].get("resize")
                             if resize_val is not None:
                                 pending_resizes.append((c_addr, ws, resize_val))
+                            app_urls = apps[tid].get("urls") or []
+                            if apps[tid].get("type") == "firefox" and len(app_urls) > 1:
+                                extra_tabs.append((c_addr, ws, apps[tid].get("profile", "dchan-personal"), app_urls[1:]))
                 dispatch_cmd(
                     f'hl.dsp.workspace.move({{ workspace = "{ws}", monitor = "{target_mon}" }})',
                     ["moveworkspacetomonitor", f"{ws} {target_mon}"],
                 )
                 if pending_resizes:
                     resize_multiple_windows(pending_resizes)
+                if extra_tabs:
+                    open_extra_tabs(extra_tabs)
 
     # Display any workspaces flagged with "show": true on their assigned monitors
     for ws in plan["ws_show"]:
