@@ -53,8 +53,6 @@
     zip
     unzip
     zoom-us
-    krb5
-    (openssh.override { withKerberos = true; })
 
     google-cursor
 
@@ -157,12 +155,11 @@
       "n" = "nvtop";
       "ns" = "nix-shell";
       "nix-reb" = "~/.dotfiles/scripts/nix-rebuild-nice.sh";
+      "cmu-vpn" = "~/.dotfiles/scripts/cmu-vpn.py";
       "sli" = "python ~/personal-work/streamSilencer/stream_launcher.py";
     };
 
     initContent = ''
-      export KRB5_CONFIG="$HOME/.krb5.conf"
-
       alias ssh="command ssh"
 
       export GPG_TTY=$(tty)

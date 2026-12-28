@@ -1,9 +1,10 @@
+# --- Auto-connect CMU VPN before SSHing to CMU hosts ---
+Match host cmu,ece-linux,ece-ssh,ece*,hh-1305*,*.cmu.edu,*.andrew.cmu.edu,*.ece.cmu.edu,*.ece.local.cmu.edu,*.lan.local.cmu.edu exec "/home/dchan/.dotfiles/scripts/cmu-vpn.py --ensure"
+
 # --- Global Defaults for CMU hosts ---
 Host cmu ece-linux ece-ssh ece* hh-1305* *.cmu.edu *.andrew.cmu.edu *.ece.cmu.edu *.ece.local.cmu.edu *.lan.local.cmu.edu
     User dchan2
     ControlMaster no
-    GSSAPIAuthentication yes
-    GSSAPIDelegateCredentials yes
     ForwardX11 yes
     ForwardX11Trusted yes
     ForwardX11Timeout 0
