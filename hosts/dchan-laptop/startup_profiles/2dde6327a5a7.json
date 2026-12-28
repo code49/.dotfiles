@@ -45,7 +45,9 @@
       "monitor": "Dell Inc. DELL G2724D CJYB4V3",
       "apps": [
         "dashboard",
-        "tasks_gemini"
+        "tasks",
+        "gemini_agent",
+        "calendar"
       ],
       "show": true
     },
@@ -66,32 +68,44 @@
   "overrides": {
     "apps": {
       "calendar": {
-        "enabled": false
+        "enabled": true,
+        "url": "https://calendar.google.com/calendar/u/0/r",
+        "workspace": "9",
+        "resize": 0.31
       },
       "notion": {
         "enabled": false
       },
       "dashboard": {
         "profile": "dchan-personal",
-        "url": "https://davidlechan.dev/dashboard",
+        "url": "https://davidlechan.dev/dashboard/",
         "workspace": "9",
-        "resize": 0.35,
+        "resize": 0.29,
         "match": {
           "class": "firefox",
           "title_contains": "dashboard"
         }
       },
-      "tasks_gemini": {
+      "tasks": {
         "profile": "dchan-personal",
-        "urls": [
-          "https://docs.google.com/spreadsheets/d/1-FMeUkBo2qb16xjPn1yfoYQzlNFB8K6ZKt2etShXml8/edit?gid=1#gid=1",
-          "https://gemini.google.com/agent"
-        ],
+        "url": "https://tasks.google.com/tasks/",
         "workspace": "9",
-        "resize": 0.65,
+        "resize": 0.4,
         "match": {
           "class": "firefox",
-          "title_contains": "task tracker"
+          "title_contains": "tasks",
+          "title_excludes": "notion"
+        }
+      },
+      "gemini_agent": {
+        "profile": "dchan-personal",
+        "url": "https://gemini.google.com/agent",
+        "workspace": "9",
+        "merge": "up",
+        "resize": null,
+        "match": {
+          "class": "firefox",
+          "title_contains": "gemini"
         }
       },
       "discord": {

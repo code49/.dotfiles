@@ -455,6 +455,7 @@ def build_execution_plan(profile, monitors):
                 "cmd": ov.get("cmd", []),
                 "workspace": normalize_ws(ov.get("workspace", "1")),
                 "resize": ov.get("resize"),
+                "merge": ov.get("merge"),
                 "enabled": True,
                 "match": build_dict_matcher(ov["match"]) if isinstance(ov.get("match"), dict) else (lambda c: False),
             }
@@ -466,6 +467,8 @@ def build_execution_plan(profile, monitors):
             entry["workspace"] = normalize_ws(ov["workspace"])
         if "resize" in ov:
             entry["resize"] = ov["resize"]
+        if "merge" in ov:
+            entry["merge"] = ov["merge"]
         if "profile" in ov:
             entry["profile"] = ov["profile"]
         if "url" in ov:
@@ -645,6 +648,25 @@ def launch_app(app):
         cmd = app.get("cmd")
         if cmd:
             launch_detached(cmd)
+
+
+def merge_windows(merge_targets):
+    """Merge windows into an adjacent scrolling column/row via directional move."""
+    if not merge_targets:
+        return
+    orig_ws = get_active_workspace()
+    legacy_dir_map = {"left": "l", "right": "r", "up": "u", "down": "d"}
+    for addr, ws, direction in merge_targets:
+        dir_str = str(direction).lower()
+        legacy_dir = legacy_dir_map.get(dir_str, dir_str)
+        log(f"Merging window {addr} on workspace {ws} in direction '{dir_str}'...")
+        dispatch_cmd(f'hl.dsp.focus({{ workspace = "{ws}" }})', ["workspace", str(ws)])
+        time.sleep(0.15)
+        dispatch_cmd(f'hl.dsp.focus({{ window = "address:{addr}" }})', ["focuswindow", f"address:{addr}"])
+        time.sleep(0.15)
+        dispatch_cmd(f'hl.dsp.window.move({{ direction = "{dir_str}" }})', ["movewindow", legacy_dir])
+        time.sleep(0.2)
+    dispatch_cmd(f'hl.dsp.focus({{ workspace = "{orig_ws}" }})', ["workspace", str(orig_ws)])
 
 
 def open_extra_tabs(extra_tab_targets):
@@ -984,18 +1006,26 @@ def cmd_run():
                         ["moveworkspacetomonitor", f"{ws} {target_mon}"],
                     )
 
+                    pending_merges = []
                     pending_resizes = []
                     extra_tabs = []
                     for tid in t_ids:
                         c_addr = target_addresses.get(tid)
                         if not c_addr:
                             continue
+                        merge_dir = apps[tid].get("merge")
+                        if merge_dir:
+                            pending_merges.append((c_addr, ws, merge_dir))
                         resize_val = apps[tid].get("resize")
                         if resize_val is not None:
                             pending_resizes.append((c_addr, ws, resize_val))
                         app_urls = apps[tid].get("urls") or []
                         if apps[tid].get("type") == "firefox" and len(app_urls) > 1:
                             extra_tabs.append((c_addr, ws, apps[tid].get("profile", "dchan-personal"), app_urls[1:]))
+
+                    if pending_merges:
+                        time.sleep(0.2)
+                        merge_windows(pending_merges)
 
                     if pending_resizes:
                         time.sleep(0.2)
@@ -1019,6 +1049,7 @@ def cmd_run():
         for ws, t_ids in ws_targets.items():
             if ws not in resized_workspaces:
                 target_mon = ws_monitors.get(ws, primary_monitor)
+                pending_merges = []
                 pending_resizes = []
                 extra_tabs = []
                 for tid in t_ids:
@@ -1030,6 +1061,9 @@ def cmd_run():
                                 ["movetoworkspacesilent", f"{ws},address:{c_addr}"],
                             )
                             time.sleep(0.1)
+                            merge_dir = apps[tid].get("merge")
+                            if merge_dir:
+                                pending_merges.append((c_addr, ws, merge_dir))
                             resize_val = apps[tid].get("resize")
                             if resize_val is not None:
                                 pending_resizes.append((c_addr, ws, resize_val))
@@ -1040,6 +1074,8 @@ def cmd_run():
                     f'hl.dsp.workspace.move({{ workspace = "{ws}", monitor = "{target_mon}" }})',
                     ["moveworkspacetomonitor", f"{ws} {target_mon}"],
                 )
+                if pending_merges:
+                    merge_windows(pending_merges)
                 if pending_resizes:
                     resize_multiple_windows(pending_resizes)
                 if extra_tabs:
