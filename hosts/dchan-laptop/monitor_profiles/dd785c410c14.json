@@ -1,10 +1,10 @@
 {
   "hostname": "dchan-laptop",
   "hash": "dd785c410c14",
-  "updated_at": "2026-12-23 22:01:53",
+  "updated_at": "2026-12-27 18:17:23",
   "monitors": [
     {
-      "name": "DVI-I-2",
+      "name": "DP-3",
       "make": "ASUSTek COMPUTER INC",
       "model": "XG32UQDMS",
       "serial": "WALMQV005770",

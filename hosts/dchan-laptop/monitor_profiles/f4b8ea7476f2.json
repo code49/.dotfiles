@@ -1,10 +1,10 @@
 {
   "hostname": "dchan-laptop",
   "hash": "f4b8ea7476f2",
-  "updated_at": "2026-12-17 23:04:18",
+  "updated_at": "2026-12-26 23:11:57",
   "monitors": [
     {
-      "name": "DVI-I-2",
+      "name": "DVI-I-1",
       "make": "ASUSTek COMPUTER INC",
       "model": "VG27A",
       "serial": "L6LMQS007242",
@@ -34,7 +34,7 @@
       "refreshRate": 60.001
     },
     {
-      "name": "DVI-I-1",
+      "name": "DVI-I-2",
       "make": "Dell Inc.",
       "model": "DELL G2724D",
       "serial": "CJYB4V3",
