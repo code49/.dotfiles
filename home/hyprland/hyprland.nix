@@ -379,6 +379,7 @@
         # desktop/windows management
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + SPACE"'') (lib.generators.mkLuaInline ''hl.dsp.exec_cmd(menu)'') ]; }
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + SHIFT + D"'') (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("nwg-displays")'') ]; }
+        { _args = [ (lib.generators.mkLuaInline ''mod .. " + SHIFT + A"'') (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("python3 ~/.dotfiles/home/hyprland/scripts/open_audio_bluetooth.py")'') ]; }
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + S"'') (lib.generators.mkLuaInline ''hl.dsp.exec_cmd("grim -l 2 -g \"$(slurp -d)\" - | wl-copy")'') ]; }
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + W"'') (lib.generators.mkLuaInline ''hl.dsp.window.close()'') ]; }
         { _args = [ (lib.generators.mkLuaInline ''mod .. " + F"'') (lib.generators.mkLuaInline ''hl.dsp.window.float({ action = "toggle" })'') ]; }

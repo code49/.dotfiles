@@ -44,7 +44,7 @@ DEFAULT_FOCUS_WORKSPACE = "1"
 DEFAULT_WS_ORDER = {
     "10": ["instagram_direct", "whatsapp", "messages", "discord"],
     "9": ["calendar", "notion"],
-    "name:M": ["bluetooth", "sound", "spotify"],
+    "name:M": ["spotify"],
 }
 
 DEFAULT_APPS = {
