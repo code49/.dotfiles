@@ -63,7 +63,9 @@
   networking.firewall = {
     enable = true;
     checkReversePath = "loose";
-    trustedInterfaces = [ "tailscale0" ];
+    # Trust Tailscale and home LAN (enp6s0) so mDNS, Kasa broadcast, Govee Local,
+    # Chromecast, and Music Assistant Spotify Connect ephemeral ports work cleanly.
+    trustedInterfaces = [ "tailscale0" "enp6s0" ];
     allowedUDPPorts = [ config.services.tailscale.port ];
   };
 

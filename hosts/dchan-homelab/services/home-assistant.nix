@@ -16,6 +16,7 @@
   systemd.tmpfiles.rules = [
     "d /var/lib/home-assistant/config 0755 root root -"
     "d /var/lib/esphome/config 0755 root root -"
+    "d /var/lib/music-assistant/data 0755 root root -"
     "d /var/backups/home-assistant 0750 root root -"
   ];
 
@@ -50,11 +51,27 @@
         "--network=host"
       ];
     };
+
+    music-assistant = {
+      image = "ghcr.io/music-assistant/server:latest";
+      autoStart = true;
+      volumes = [
+        "/var/lib/music-assistant/data:/data"
+        "/etc/localtime:/etc/localtime:ro"
+      ];
+      environment = {
+        TZ = systemSettings.timezone;
+      };
+      extraOptions = [
+        "--network=host"
+      ];
+    };
   };
 
   # Bind OCI container services to the prioritized smart-home slice
   systemd.services.docker-home-assistant.serviceConfig.Slice = "smart-home.slice";
   systemd.services.docker-esphome.serviceConfig.Slice = "smart-home.slice";
+  systemd.services.docker-music-assistant.serviceConfig.Slice = "smart-home.slice";
 
   # ---------- LOCAL DISCOVERY & FIREWALL ---------- #
   # mDNS for local device discovery (Govee, Matter, ESPHome, Google Cast)
@@ -69,6 +86,8 @@
       8123 # Home Assistant web UI & webhooks
       6052 # ESPHome dashboard
       5580 # Matter server (if added later)
+      8095 # Music Assistant web UI & API
+      8097 # Music Assistant Cast audio stream server
     ];
     allowedUDPPorts = [
       4001 # Govee Lights Local discovery
