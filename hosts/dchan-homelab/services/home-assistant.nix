@@ -71,6 +71,9 @@
       5580 # Matter server (if added later)
     ];
     allowedUDPPorts = [
+      4001 # Govee Lights Local discovery
+      4002 # Govee Lights Local replies
+      4003 # Govee Lights Local control
       5353 # mDNS
     ];
   };
