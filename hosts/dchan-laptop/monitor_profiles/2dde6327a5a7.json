@@ -1,7 +1,7 @@
 {
   "hostname": "dchan-laptop",
   "hash": "2dde6327a5a7",
-  "updated_at": "2026-12-17 14:51:31",
+  "updated_at": "2026-12-28 01:00:02",
   "monitors": [
     {
       "name": "DVI-I-2",
@@ -11,7 +11,7 @@
       "description": "ASUSTek COMPUTER INC VG27A L6LMQS007242",
       "width": 2560,
       "height": 1440,
-      "refreshRate": 119.998
+      "refreshRate": 59.951
     },
     {
       "name": "DP-3",
@@ -31,7 +31,7 @@
       "description": "Dell Inc. DELL G2724D CJYB4V3",
       "width": 2560,
       "height": 1440,
-      "refreshRate": 119.998
+      "refreshRate": 59.951
     }
   ]
 }
