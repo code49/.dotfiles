@@ -149,6 +149,21 @@
             inherit theme;
           };
         };
+
+        dchan-homelab = lib.nixosSystem {
+          inherit system;
+          modules = [
+            ./hosts/dchan-homelab/configuration.nix
+            ./hosts/dchan-homelab/hardware-configuration.nix
+            inputs.home-manager.nixosModules.default
+          ];
+          specialArgs = {
+            inherit inputs;
+            inherit systemSettings;
+            inherit userSettings;
+            inherit theme;
+          };
+        };
       };
     };
 }

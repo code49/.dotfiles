@@ -33,6 +33,15 @@ Host hh-1305*
     HostName %h.lan.local.cmu.edu
     ProxyJump ece-linux
 
+# --- Homelab Server ---
+Host homelab dchan-homelab
+    HostName 192.168.1.87
+    User dchan
+
+Host homelab-ts
+    HostName 100.84.3.71
+    User dchan
+
 # --- General Defaults ---
 Host *
     ControlMaster auto
