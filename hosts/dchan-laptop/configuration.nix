@@ -217,5 +217,13 @@ in
       ];
     }
   ];
+
+  # Tailscale client for remote access to dchan-homelab and home LAN (192.168.1.0/24)
+  # After rebuild, run once: sudo tailscale up --accept-routes
+  services.tailscale = {
+    enable = true;
+    useRoutingFeatures = "client";
+  };
+  networking.firewall.trustedInterfaces = [ "tailscale0" ];
 }
 
