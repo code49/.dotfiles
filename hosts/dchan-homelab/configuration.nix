@@ -137,7 +137,7 @@
     curl
     wget
     btop
-    nvtopPackages.full
+    nvtop
     pciutils
     usbutils
     smartmontools

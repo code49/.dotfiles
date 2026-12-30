@@ -270,7 +270,7 @@
     discord
     spotify
     btop
-    nvtopPackages.full
+    nvtop
 
     python3
 
