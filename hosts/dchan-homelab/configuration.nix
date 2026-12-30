@@ -12,6 +12,7 @@
   imports = [
     ./services/home-assistant.nix
     ./services/compute.nix
+    ./services/cal-sync.nix
     # Uncomment once the 4x SATA HDD ZFS pool is ready:
     # ./services/nas.nix
   ];
